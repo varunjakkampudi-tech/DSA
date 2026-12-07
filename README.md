@@ -32,4 +32,4 @@ No package installation is required. The first two lines are both `9`, from the 
 
 Read the prompt, write your own solution, and run both versions on the same inputs. Then add at least one boundary case, such as an empty input, duplicates, a missing search target, or a 32-bit integer limit where relevant. Explain time and auxiliary-space complexity before moving on.
 
-The checked-in examples are demonstrations, not a comprehensive automated test suite.
+Run the selected regression checks with `node --test tests/exercises.test.cjs`. They cover the learner entry point and boundary cases for sums, signed integer reversal, search, stack and queue order, array rotation, and selected interview exercises. Pushes to `main` and pull requests repeat these checks on GitHub. Other examples are demonstrations and are not covered by this suite.
