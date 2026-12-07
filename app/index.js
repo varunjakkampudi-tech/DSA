@@ -460,6 +460,8 @@ function rotateArray(arr, rotation, steps) {
 
     let rotatedArr = [];
     let n = arr.length;
+    if (n === 0) return rotatedArr;
+    steps %= n;
     rotation === "left" ? rotateLeft() : rotateRight(); 
     return rotatedArr;
 }
