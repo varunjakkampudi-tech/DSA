@@ -1,123 +1,84 @@
-class Queue {
-    constructor() {
-        this.items = [];
-    }
-
-    enqueue(element) {
-        this.items.push(element);
-    }
-
-    dequeue() {
-        if (this.isEmpty()) {
-            return "Underflow";
-        }
-        return this.items.shift();
-    }
-
-    isEmpty() {
-        return this.items.length === 0;
-    }
-}
-
 class Graph {
-    constructor(vertices) {
-        this.vertices = vertices;
+    constructor() {
         this.AdjList = new Map();
     }
 
-    addVertex(v) {
-        this.AdjList.set(v, []);
+    addVertex(vertex) {
+        if (!this.AdjList.has(vertex)) this.AdjList.set(vertex, []);
     }
 
-    addEdge(v, w) {
-        this.AdjList.get(v).push(w);
-        this.AdjList.get(w).push(v);
+    addEdge(from, to) {
+        const fromNeighbors = this.AdjList.get(from);
+        const toNeighbors = this.AdjList.get(to);
+        if (!fromNeighbors || !toNeighbors) {
+            throw new Error("Add both vertices before adding an edge.");
+        }
+        fromNeighbors.push(to);
+        toNeighbors.push(from);
     }
 
     printGraph() {
-        let keys = this.AdjList.keys();
-
-        for (let i of keys) {
-            let values = this.AdjList.get(i);
-            var conc = "";
-
-            for (let j of values) {
-                conc = conc + j + " ";
-            }
-
-            console.log(i + " -> " + conc);
+        for (const [vertex, neighbors] of this.AdjList) {
+            console.log(`${String(vertex)} -> ${neighbors.map(String).join(" ")}`);
         }
     }
 
     BFS(start) {
-        let visited = {};
-        let q = new Queue();
+        if (!this.AdjList.has(start)) throw new Error("Start vertex not found.");
+        // Set preserves the same key identity as the adjacency Map.
+        const visited = new Set([start]);
+        const queue = [start];
 
-        visited[start] = true;
-        q.enqueue(start);
-
-        while (!q.isEmpty()) {
-            let getQueueElement = q.dequeue();
-
-            console.log(getQueueElement);
-
-            let getList = this.AdjList.get(getQueueElement);
-
-            for (let i in getList) {
-                let neigh = getList[i];
-
-                if (!visited[neigh]) {
-                    visited[neigh] = true;
-                    q.enqueue(neigh);
+        // The queue doubles as visit order; the index avoids costly array shifts.
+        for (let head = 0; head < queue.length; head++) {
+            for (const neighbor of this.AdjList.get(queue[head])) {
+                if (!visited.has(neighbor)) {
+                    visited.add(neighbor);
+                    queue.push(neighbor);
                 }
             }
         }
+        return queue;
     }
 
     DFS(start) {
-        let visited = new Set();
+        if (!this.AdjList.has(start)) throw new Error("Start vertex not found.");
+        const visited = new Set();
         const stack = [start];
+        const order = [];
 
         while (stack.length > 0) {
             const vertex = stack.pop();
+            if (visited.has(vertex)) continue;
+            visited.add(vertex);
+            order.push(vertex);
 
-            if (!visited.has(vertex)) {
-                visited.add(vertex);
-                
-                console.log(vertex);
-
-                const neighbors = this.AdjList.get(vertex);
-                
-                for (let neighbor of neighbors) {
-                    if (!visited.has(neighbor)) {
-                        stack.push(neighbor);
-                    }
-                }
+            for (const neighbor of this.AdjList.get(vertex)) {
+                if (!visited.has(neighbor)) stack.push(neighbor);
             }
         }
+        return order;
     }
 }
 
-let graph = new Graph(6);
-let vertices = [ 'A', 'B', 'C', 'D', 'E', 'F' ];
+if (require.main === module) {
+    const graph = new Graph();
+    for (const vertex of ["A", "B", "C", "D", "E", "F"]) graph.addVertex(vertex);
 
-for (let i = 0; i < vertices.length; i++) {
-    graph.addVertex(vertices[i]);
+    graph.addEdge("A", "B");
+    graph.addEdge("A", "D");
+    graph.addEdge("A", "E");
+    graph.addEdge("B", "C");
+    graph.addEdge("C", "E");
+    graph.addEdge("C", "F");
+    graph.addEdge("D", "E");
+    graph.addEdge("E", "F");
+
+    graph.printGraph();
+    console.log("BFS");
+    for (const vertex of graph.BFS("A")) console.log(vertex);
+    console.log("DFS");
+    for (const vertex of graph.DFS("A")) console.log(vertex);
 }
 
-graph.addEdge("A", "B");
-graph.addEdge("A", "D");
-graph.addEdge("A", "E");
-graph.addEdge("B", "C");
-graph.addEdge("C", "E");
-graph.addEdge("C", "F");
-graph.addEdge("D", "E");
-graph.addEdge("E", "F");
-
-graph.printGraph();
-
-console.log("BFS");
-graph.BFS('A');
-
-console.log("DFS");
-graph.DFS("A");
+module.exports = { Graph };

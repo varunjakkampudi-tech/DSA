@@ -27,9 +27,10 @@ No package installation is required. The first two lines are both `9`, from the 
 - [`app/index.html`](app/index.html): browser entry point.
 - [`app/index.js`](app/index.js): problem statements, implementations, and sample calls in one script.
 - [`app/DSA.jpeg`](app/DSA.jpeg): supplementary visual reference.
+- [`graph/graph.js`](graph/graph.js): undirected adjacency-list graph with breadth-first and depth-first traversals. Run `node graph/graph.js` to print both orders. BFS uses an indexed queue and tracks visited vertices by identity, taking O(V + E) time over the reachable component.
 
 ## Practice loop
 
 Read the prompt, write your own solution, and run both versions on the same inputs. Then add at least one boundary case, such as an empty input, duplicates, a missing search target, or a 32-bit integer limit where relevant. Explain time and auxiliary-space complexity before moving on.
 
-Run the selected regression checks with `node --test tests/exercises.test.cjs`. They cover the learner entry point and boundary cases for sums, signed integer reversal, search, stack and queue order, array rotation, and selected interview exercises. Pushes to `main` and pull requests repeat these checks on GitHub. Other examples are demonstrations and are not covered by this suite.
+Run the selected regression checks with `node --test tests/exercises.test.cjs tests/graph.test.cjs`. They cover the learner entry point and boundary cases for sums, signed integer reversal, search, stack and queue order, array rotation, selected interview exercises, and graph traversal boundaries. Pushes to `main` and pull requests repeat these checks on GitHub. Other examples are demonstrations and are not covered by this suite.

@@ -24,4 +24,4 @@ jobs:
       - name: Run learner entry point
         run: node app/index.js
       - name: Run boundary tests
-        run: node --test tests/exercises.test.cjs
+        run: node --test tests/exercises.test.cjs tests/graph.test.cjs
