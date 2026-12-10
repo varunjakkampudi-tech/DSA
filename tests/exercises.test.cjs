@@ -67,7 +67,7 @@ function loadExercise(relativePath) {
     vm.runInContext(readFileSync(filename, 'utf8'), context, { filename, timeout: 1000 });
     output.length = 0;
     errors.length = 0;
-    return { output, errors, evaluate: (code) => vm.runInContext(code, context, { timeout: 1000 }) };
+    return { output, errors, evaluate: (code, timeout = 1000) => vm.runInContext(code, context, { timeout }) };
 }
 
 test('the notebook stack prints exactly once per item, top first', () => {
@@ -110,4 +110,24 @@ test('the adapter sizes account for both backing stacks and queue state changes'
         return values;
     })()`);
     assert.deepEqual(Array.from(sizes), [0, 0, 2, 2, 1, 1, 2, 2, 3, 0]);
+});
+
+test('quicksort sorts only the requested inclusive range in place', () => {
+    const { evaluate } = loadExercise('sorting/quick-sort.js');
+    const sorted = evaluate(`(() => {
+        const values = [99, 3, -2, 3, 0, -99];
+        quickSort(values, 1, 4);
+        quickSort([], 0, -1);
+        return values;
+    })()`);
+    assert.deepEqual(Array.from(sorted), [99, -2, 0, 3, 3, -99]);
+});
+
+test('quicksort completes on a sorted array with highly unbalanced partitions', () => {
+    const { evaluate } = loadExercise('sorting/quick-sort.js');
+    assert.equal(evaluate(`(() => {
+        const values = Array.from({ length: 20_000 }, (_, index) => index);
+        quickSort(values, 0, values.length - 1);
+        return values.length === 20_000 && values.every((value, index) => value === index);
+    })()`, 10000), true);
 });

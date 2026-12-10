@@ -17,11 +17,18 @@ function partition(arr, low, high) {
 }
 
 function quickSort(arr, low, high) {
-    if (low >= high) return;
-    let pi = partition(arr, low, high);
+    while (low < high) {
+        const pivotIndex = partition(arr, low, high);
 
-    quickSort(arr, low, pi - 1);
-    quickSort(arr, pi + 1, high);
+        // Recurse on the smaller side; loop over the larger to bound stack depth.
+        if (pivotIndex - low < high - pivotIndex) {
+            quickSort(arr, low, pivotIndex - 1);
+            low = pivotIndex + 1;
+        } else {
+            quickSort(arr, pivotIndex + 1, high);
+            high = pivotIndex - 1;
+        }
+    }
 }
 
 let arr = [10, 80, 30, 90, 40];
