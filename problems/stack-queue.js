@@ -15,6 +15,10 @@ class Queue {
         return this.items.length == 0;
     }
 
+    size() {
+        return this.items.length;
+    }
+
     print() {
         console.log(this.items.join("->"));
     }
@@ -43,6 +47,10 @@ class Stack {
 
     isEmpty() {
         return this.items.length == 0;
+    }
+
+    size() {
+        return this.items.length;
     }
 
     print() {
@@ -75,7 +83,7 @@ class StackWithQueues {
     }
 
     pop() {
-        this.q1.dequeue();
+        return this.q1.dequeue();
     }
 
     print() {

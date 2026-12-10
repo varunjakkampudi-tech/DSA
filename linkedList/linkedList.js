@@ -46,12 +46,6 @@ class LinkedList {
 
         while (count < index) {
             if (current === null) {
-                // If current is null, it means the index is one position
-                // past the end of the list, which is valid for insertion.
-                // But if we've already passed the end, it's out of bounds.
-                if (previous.next === null && count === index) {
-                    break;
-                }
                 console.error(`Error: Index ${index} is out of bounds.`);
                 return;
             }
