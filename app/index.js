@@ -330,7 +330,7 @@ class Stack {
     }
 
     print() {
-        for (let i = this.top; i >= 0; i++) {
+        for (let i = this.top; i >= 0; i--) {
             console.log(this.items[i]);
         }
     }

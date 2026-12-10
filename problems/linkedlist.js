@@ -26,7 +26,7 @@ class LinkedList {
         let newnode = new Node(data);
         
         if (!this.head) {
-            this.head = newNode;
+            this.head = newnode;
             return;
         }
         

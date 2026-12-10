@@ -50,3 +50,64 @@ test('interview exercises cover duplicates, mismatches, and no profitable trade'
     assert.equal(run('validParentheses("([)]")'), 'invalid');
     assert.equal(run('maxProfit([5, 4, 3])'), 0);
 });
+
+function loadExercise(relativePath) {
+    const filename = path.join(__dirname, '..', relativePath);
+    const output = [];
+    const errors = [];
+    const context = vm.createContext({
+        console: {
+            log(value) {
+                if (output.length === 100) throw new Error('exercise exceeded log limit');
+                output.push(value);
+            },
+            error(value) { errors.push(value); }
+        }
+    });
+    vm.runInContext(readFileSync(filename, 'utf8'), context, { filename, timeout: 1000 });
+    output.length = 0;
+    errors.length = 0;
+    return { output, errors, evaluate: (code) => vm.runInContext(code, context, { timeout: 1000 }) };
+}
+
+test('the notebook stack prints exactly once per item, top first', () => {
+    const { evaluate, output } = loadExercise('app/index.js');
+    evaluate('(() => { const stack = new Stack(); stack.print(); stack.push("bottom"); stack.push("top"); stack.print(); stack.pop(); stack.print(); })()');
+    assert.deepEqual(output, ['top', 'bottom', 'bottom']);
+});
+
+test('the standalone linked-list demo rejects an insertion past an empty list', () => {
+    const { evaluate, errors } = loadExercise('linkedList/linkedList.js');
+    assert.equal(evaluate('(() => { const empty = new LinkedList(); empty.insertAt(99, 1); return empty.head; })()'), null);
+    assert.deepEqual(errors, ['Error: Index 1 is out of bounds.']);
+    assert.equal(evaluate('(() => { const list = new LinkedList(); list.insertAt(7, 0); list.insertAt(8, 1); list.insertAt(99, 3); return list.head.data + "," + list.head.next.data; })()'), '7,8');
+    assert.deepEqual(errors, ['Error: Index 1 is out of bounds.', 'Error: Index 3 is out of bounds.']);
+});
+
+test('the source-only linked-list example can add its first item with addLast', () => {
+    const { evaluate } = loadExercise('problems/linkedlist.js');
+    const values = evaluate('(() => { const list = new LinkedList(); list.addLast(7); list.addLast(8); return [list.head.data, list.head.next.data, list.head.next.next]; })()');
+    assert.deepEqual(Array.from(values), [7, 8, null]);
+});
+
+test('the stack backed by queues returns the popped item', () => {
+    const { evaluate } = loadExercise('problems/stack-queue.js');
+    const popped = evaluate('(() => { const stack = new StackWithQueues(); stack.push("first"); stack.push("second"); return [stack.pop(), stack.pop(), stack.pop()]; })()');
+    assert.deepEqual(Array.from(popped), ['second', 'first', undefined]);
+});
+
+test('the adapter sizes account for both backing stacks and queue state changes', () => {
+    const { evaluate } = loadExercise('problems/stack-queue.js');
+    const sizes = evaluate(`(() => {
+        const stack = new StackWithQueues();
+        const queue = new QueueWithStacks();
+        const values = [stack.size(), queue.size()];
+        stack.push(1); stack.push(2); queue.enqueue(1); queue.enqueue(2);
+        values.push(stack.size(), queue.size());
+        stack.pop(); values.push(stack.size());
+        values.push(queue.dequeue()); queue.enqueue(3);
+        values.push(queue.size(), queue.dequeue(), queue.dequeue(), queue.size());
+        return values;
+    })()`);
+    assert.deepEqual(Array.from(sizes), [0, 0, 2, 2, 1, 1, 2, 2, 3, 0]);
+});
