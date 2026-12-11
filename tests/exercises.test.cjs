@@ -131,3 +131,30 @@ test('quicksort completes on a sorted array with highly unbalanced partitions', 
         return values.length === 20_000 && values.every((value, index) => value === index);
     })()`, 10000), true);
 });
+
+test('the two-stack queue prints both stacks in FIFO order without changing queue state', () => {
+    const { evaluate, output } = loadExercise('problems/stack-queue.js');
+    const state = evaluate(`(() => {
+        const queue = new QueueWithStacks();
+        queue.print();
+        queue.enqueue(0);
+        queue.enqueue(1);
+        queue.enqueue(2);
+        queue.dequeue(); // Transfer once, leaving two older items in outStack.
+        queue.print();
+        queue.enqueue(3);
+        queue.enqueue(4);
+        queue.print();
+        return [queue.size(), queue.dequeue(), queue.dequeue(), queue.dequeue(), queue.dequeue(), queue.isEmpty()];
+    })()`);
+    assert.deepEqual(output.map(items => Array.from(items)), [[], [1, 2], [1, 2, 3, 4]]);
+    assert.deepEqual(Array.from(state), [4, 1, 2, 3, 4, true]);
+});
+
+test('the standalone stack/queue exercise shows the remaining queue in dequeue order', () => {
+    const script = path.join(__dirname, '..', 'problems', 'stack-queue.js');
+    const result = spawnSync(process.execPath, [script], { encoding: 'utf8', timeout: 5000 });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout.trimEnd().split(/\r?\n/).at(-1), "[ '2', '3' ]");
+});

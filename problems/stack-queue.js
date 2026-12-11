@@ -128,7 +128,9 @@ class QueueWithStacks {
     }
 
     print() {
-        console.log(this.inStack);
+        // The out stack serves older items top-first; the in stack stores newer items bottom-first.
+        const front = this.outStack.items.slice().reverse();
+        console.log(front.concat(this.inStack.items));
     }
 
     isEmpty() {
@@ -149,5 +151,6 @@ sq.print();
 let qs = new QueueWithStacks();
 qs.enqueue("1");
 qs.enqueue("2");
+qs.dequeue();
 qs.enqueue("3");
-qs.print();
+qs.print(); // ["2", "3"] in dequeue order.
